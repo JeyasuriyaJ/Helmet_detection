@@ -1,0 +1,296 @@
+{% extends "helmet_detection/base.html" %}
+{% block title %}Sign In — Safeguard AI Compliance{% endblock %}
+
+{% block content %}
+<style>
+/* Ambient Glowing Blobs */
+.bg-glow-container {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  overflow: hidden;
+  z-index: 0;
+  pointer-events: none;
+}
+.glow-blob {
+  position: absolute;
+  width: 400px;
+  height: 400px;
+  border-radius: 50%;
+  filter: blur(130px);
+  opacity: 0.15;
+  mix-blend-mode: screen;
+  animation: float-blob 20s infinite alternate;
+}
+.blob-cyan {
+  background: var(--primary);
+  top: -100px;
+  right: -50px;
+  animation-duration: 25s;
+}
+.blob-purple {
+  background: #a855f7;
+  bottom: -150px;
+  left: -100px;
+  animation-duration: 18s;
+}
+
+@keyframes float-blob {
+  0% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(40px) scale(1.1); }
+  100% { transform: translateY(-30px) scale(0.9); }
+}
+
+/* Authentication Container */
+.auth-wrapper {
+  position: relative;
+  z-index: 1;
+  max-width: 450px;
+  margin: 60px auto;
+  perspective: 1000px;
+}
+
+.auth-card {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 40px;
+  animation: entrance-card 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@keyframes entrance-card {
+  0% { opacity: 0; transform: translateY(40px) rotateX(-10deg); }
+  100% { opacity: 1; transform: translateY(0) rotateX(0deg); }
+}
+
+/* Pill Toggle Control */
+.capsule-toggle {
+  display: flex;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--border-color);
+  border-radius: 50px;
+  padding: 4px;
+  margin-bottom: 32px;
+  position: relative;
+}
+.toggle-option {
+  flex: 1;
+  padding: 12px 20px;
+  text-align: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  border-radius: 50px;
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text-muted);
+  z-index: 2;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.toggle-option.active {
+  color: #090d16;
+}
+.toggle-slider {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  height: calc(100% - 8px);
+  background: linear-gradient(135deg, #00e5ff, #0084ff);
+  border-radius: 50px;
+  z-index: 1;
+  box-shadow: 0 4px 10px rgba(0, 229, 255, 0.2);
+  transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.toggle-option:nth-of-type(2).active ~ .toggle-slider {
+  transform: translateX(100%);
+}
+
+/* Inputs with Icons */
+.input-with-icon {
+  position: relative;
+}
+.input-with-icon i {
+  position: absolute;
+  left: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: 16px;
+  pointer-events: none;
+  transition: color 0.25s ease;
+}
+.input-with-icon input {
+  padding-left: 48px;
+}
+.input-with-icon input:focus ~ i {
+  color: var(--primary);
+}
+
+/* Alert Banners */
+.alert-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 18px;
+  border-radius: var(--radius-md);
+  margin-top: 24px;
+  font-size: 14px;
+  animation: banner-slide 0.3s ease forwards;
+}
+.alert-banner.err {
+  background: rgba(239, 68, 68, 0.1);
+  border: 1px solid rgba(239, 68, 68, 0.2);
+  color: var(--danger);
+}
+.alert-banner.succ {
+  background: rgba(16, 185, 129, 0.1);
+  border: 1px solid rgba(16, 185, 129, 0.2);
+  color: var(--success);
+}
+
+@keyframes banner-slide {
+  0% { opacity: 0; transform: translateY(10px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+</style>
+
+<!-- Decorative Ambient Blobs -->
+<div class="bg-glow-container">
+  <div class="glow-blob blob-cyan"></div>
+  <div class="glow-blob blob-purple"></div>
+</div>
+
+<div class="auth-wrapper">
+  <div class="card auth-card">
+    <!-- Brand Header -->
+    <div style="text-align: center; margin-bottom: 30px;">
+      <i class="fa-solid fa-shield-halved" style="font-size: 40px; color: var(--primary); filter: drop-shadow(0 0 10px var(--primary-glow)); margin-bottom: 12px;"></i>
+      <h2 style="margin-bottom: 4px; font-size: 26px;">SAFEGUARD AI</h2>
+      <p style="color: var(--text-muted); font-size: 14px; font-weight: 500;">Industrial Safety Compliance Center</p>
+    </div>
+    
+    <!-- Capsule Sliding Tab Toggles -->
+    <div class="capsule-toggle">
+      <button class="toggle-option active" id="tabLogin" onclick="switchTab('login')">Sign In</button>
+      <button class="toggle-option" id="tabRegister" onclick="switchTab('register')">Register</button>
+      <div class="toggle-slider" id="tabSlider"></div>
+    </div>
+
+    <!-- Login Console Form -->
+    <form id="loginForm" method="post">
+      {% csrf_token %}
+      <input type="hidden" name="form_type" value="login">
+      
+      <div class="form-group">
+        <label for="username">Operator Username</label>
+        <div class="input-with-icon">
+          <input type="text" id="username" name="username" required placeholder="e.g. jsmith">
+          <i class="fa-solid fa-user"></i>
+        </div>
+      </div>
+      
+      <div class="form-group" style="margin-bottom: 24px;">
+        <label for="password">Security Password</label>
+        <div class="input-with-icon">
+          <input type="password" id="password" name="password" required placeholder="••••••••">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+      </div>
+      
+      <button type="submit" class="btn primary" style="width: 100%;">
+        <i class="fa-solid fa-shield-halved"></i> Access Security Terminal
+      </button>
+    </form>
+
+    <!-- Register Console Form -->
+    <form id="registerForm" method="post" style="display:none;">
+      {% csrf_token %}
+      <input type="hidden" name="form_type" value="register">
+      
+      <div class="form-group">
+        <label for="reg_username">Desired Username</label>
+        <div class="input-with-icon">
+          <input type="text" id="reg_username" name="username" required placeholder="e.g. operator4">
+          <i class="fa-solid fa-user"></i>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="reg_email">Corporate Email</label>
+        <div class="input-with-icon">
+          <input type="email" id="reg_email" name="email" required placeholder="name@company.com">
+          <i class="fa-solid fa-envelope"></i>
+        </div>
+      </div>
+      
+      <div class="form-group">
+        <label for="reg_password">Password</label>
+        <div class="input-with-icon">
+          <input type="password" id="reg_password" name="password" required placeholder="Create secure password">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+      </div>
+      
+      <div class="form-group" style="margin-bottom: 24px;">
+        <label for="confirm_password">Confirm Security Password</label>
+        <div class="input-with-icon">
+          <input type="password" id="confirm_password" name="confirm_password" required placeholder="Re-enter password">
+          <i class="fa-solid fa-lock-open"></i>
+        </div>
+      </div>
+      
+      <button type="submit" class="btn primary" style="width: 100%;">
+        <i class="fa-solid fa-user-plus"></i> Register Operator Account
+      </button>
+    </form>
+    
+    <!-- Beautiful Animated Alert Banners -->
+    {% if error %}
+      <div class="alert-banner err">
+        <i class="fa-solid fa-circle-exclamation" style="font-size: 16px;"></i>
+        <span>{{ error }}</span>
+      </div>
+    {% endif %}
+    
+    {% if success %}
+      <div class="alert-banner succ">
+        <i class="fa-solid fa-circle-check" style="font-size: 16px;"></i>
+        <span>{{ success }}</span>
+      </div>
+    {% endif %}
+  </div>
+</div>
+
+<script>
+function switchTab(mode) {
+  const loginForm = document.getElementById('loginForm');
+  const regForm = document.getElementById('registerForm');
+  const tabLogin = document.getElementById('tabLogin');
+  const tabRegister = document.getElementById('tabRegister');
+  const slider = document.getElementById('tabSlider');
+
+  if (mode === 'login') {
+    loginForm.style.display = 'block';
+    regForm.style.display = 'none';
+    tabLogin.classList.add('active');
+    tabRegister.classList.remove('active');
+    slider.style.transform = 'translateX(0%)';
+  } else {
+    loginForm.style.display = 'none';
+    regForm.style.display = 'block';
+    tabLogin.classList.remove('active');
+    tabRegister.classList.add('active');
+    slider.style.transform = 'translateX(100%)';
+  }
+}
+
+// Preserve tab state if registration returns error/success
+document.addEventListener('DOMContentLoaded', () => {
+  const hasRegSuccess = "{% if success %}true{% else %}false{% endif %}" === "true";
+  const formTypeSubmitted = "{{ request.POST.form_type }}";
+  
+  if (formTypeSubmitted === 'register' || (hasRegSuccess && !formTypeSubmitted)) {
+    switchTab('register');
+  }
+});
+</script>
+{% endblock %}

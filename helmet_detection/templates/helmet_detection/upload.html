@@ -1,0 +1,162 @@
+{% extends "helmet_detection/base.html" %}
+{% load static %}
+
+{% block title %}Media Upload Console — Safeguard AI{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'helmet_detection/css/upload.css' %}">
+{% endblock %}
+
+{% block content %}
+<main style="margin-top: 10px;">
+  <!-- Section Title -->
+  <div style="margin-bottom: 28px;">
+    <h2 style="margin: 0; display: flex; align-items: center; gap: 12px;">
+      <i class="fa-solid fa-cloud-arrow-up" style="color: var(--primary);"></i>
+      Media Upload Center
+    </h2>
+    <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">Upload images and pre-recorded videos to run deep computer vision compliance models</p>
+  </div>
+
+  <div class="upload-columns">
+    <!-- IMAGE UPLOAD CONSOLE -->
+    <section class="card upload-card">
+      <div class="console-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 14px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-regular fa-image" style="color: var(--primary); font-size: 18px;"></i>
+        <h3 style="font-size: 18px; margin: 0;">Image Compliance Processing</h3>
+      </div>
+
+      <!-- Drag & Drop Dropzone -->
+      <div class="dropzone" id="imageDropzone">
+        <input type="file" id="imageInput" accept="image/*" hidden />
+        <div class="dropzone-content" id="imageDropzoneContent">
+          <i class="fa-solid fa-cloud-arrow-up cloud-icon"></i>
+          <p class="dropzone-prompt">Drag & drop your image here, or <span>browse files</span></p>
+          <p class="dropzone-limit">Supports JPEG, PNG (Max 10MB)</p>
+        </div>
+        <img id="imagePreview" class="preview-media" style="display:none" alt="Selected Preview" />
+      </div>
+
+      <!-- Upload Actions & Details -->
+      <div class="file-details-panel" id="imageDetailsPanel" style="display: none;">
+        <div class="file-info-badge">
+          <i class="fa-solid fa-file-image" style="color: var(--primary);"></i>
+          <span id="imageInfo">No file</span>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 14px;">
+          <button id="uploadImageBtn" class="btn primary" style="flex: 2;">
+            <i class="fa-solid fa-magnifying-glass"></i> Analyze Compliance
+          </button>
+          <button id="resetImageBtn" class="btn ghost" style="flex: 1; padding: 12px 16px;">
+            <i class="fa-solid fa-rotate-left"></i> Reset
+          </button>
+        </div>
+      </div>
+      
+      <!-- Progress Bar -->
+      <div class="progress-wrapper" id="imageProgressWrapper" style="display: none;">
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="imageProgress"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 11px; margin-top: 6px; font-weight: 700; color: var(--text-muted);">
+          <span>Processing frame...</span>
+          <span id="imageProgressText">0%</span>
+        </div>
+      </div>
+
+      <!-- Results Grid Panel -->
+      <div class="results-panel" id="imageResultsPanel" style="display: none;">
+        <h4 style="font-size: 14px; margin-bottom: 12px; font-family: var(--font-title); border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+          <i class="fa-solid fa-square-poll-horizontal" style="color: var(--primary);"></i> Processing Results
+        </h4>
+        
+        <div id="imageResultsList">
+          <ul id="imageResults"></ul>
+        </div>
+
+        <!-- Dedicated clean container for inference coordinates details -->
+        <div id="imageInferenceDetails" style="margin-top: 12px;"></div>
+
+        <div id="annotatedImageContainer" style="display:none; margin-top:15px; text-align: center;">
+          <div style="font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">AI Annotated Output</div>
+          <div style="position: relative; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color); cursor: pointer;" onclick="openLightbox(document.getElementById('annotatedImage').src)">
+            <img id="annotatedImage" style="max-width:100%; display: block;" alt="Annotated Detections" />
+            <div class="zoom-overlay"><i class="fa-solid fa-maximize"></i> Zoom Image</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIDEO UPLOAD CONSOLE -->
+    <section class="card upload-card">
+      <div class="console-header" style="border-bottom: 1px solid var(--border-color); padding-bottom: 14px; margin-bottom: 20px; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-regular fa-circle-play" style="color: var(--primary); font-size: 18px;"></i>
+        <h3 style="font-size: 18px; margin: 0;">Video Compliance Processing</h3>
+      </div>
+
+      <!-- Drag & Drop Dropzone -->
+      <div class="dropzone" id="videoDropzone">
+        <input type="file" id="videoInput" accept="video/*" hidden />
+        <div class="dropzone-content" id="videoDropzoneContent">
+          <i class="fa-solid fa-file-video cloud-icon"></i>
+          <p class="dropzone-prompt">Drag & drop your video here, or <span>browse files</span></p>
+          <p class="dropzone-limit">Supports MP4, AVI (Max 50MB)</p>
+        </div>
+        <video id="videoPreview" class="preview-media" style="display:none" controls muted></video>
+      </div>
+
+      <!-- Upload Actions & Details -->
+      <div class="file-details-panel" id="videoDetailsPanel" style="display: none;">
+        <div class="file-info-badge">
+          <i class="fa-solid fa-film" style="color: var(--primary);"></i>
+          <span id="videoInfo">No file</span>
+        </div>
+        <div style="display: flex; gap: 10px; margin-top: 14px;">
+          <button id="uploadVideoBtn" class="btn primary" style="flex: 2;">
+            <i class="fa-solid fa-film"></i> Annotate Video Streams
+          </button>
+          <button id="resetVideoBtn" class="btn ghost" style="flex: 1; padding: 12px 16px;">
+            <i class="fa-solid fa-rotate-left"></i> Reset
+          </button>
+        </div>
+      </div>
+      
+      <!-- Progress Bar -->
+      <div class="progress-wrapper" id="videoProgressWrapper" style="display: none;">
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="videoProgress"></div>
+        </div>
+        <div style="display: flex; justify-content: space-between; font-size: 11px; margin-top: 6px; font-weight: 700; color: var(--text-muted);">
+          <span id="videoProgressLabel">Running frame-by-frame inference...</span>
+          <span id="videoProgressText">0%</span>
+        </div>
+      </div>
+
+      <!-- Results Grid Panel -->
+      <div class="results-panel" id="videoResultsPanel" style="display: none;">
+        <h4 style="font-size: 14px; margin-bottom: 12px; font-family: var(--font-title); border-bottom: 1px solid var(--border-color); padding-bottom: 8px;">
+          <i class="fa-solid fa-square-poll-horizontal" style="color: var(--primary);"></i> Processing Results
+        </h4>
+        
+        <div id="videoResultsList">
+          <ul id="videoResults"></ul>
+        </div>
+
+        <!-- Dedicated clean container for video download button -->
+        <div id="videoDownloadTrigger" style="margin-top: 12px;"></div>
+
+        <div id="annotatedVideoContainer" style="display:none; margin-top:15px; text-align: center;">
+          <div style="font-size: 11px; color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">AI Annotated Output</div>
+          <div style="position: relative; border-radius: var(--radius-md); overflow: hidden; border: 1px solid var(--border-color);">
+            <video id="annotatedVideo" controls style="max-width:100%; display: block;" muted></video>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'helmet_detection/js/upload.js' %}"></script>
+{% endblock %}

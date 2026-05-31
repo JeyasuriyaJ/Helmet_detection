@@ -1,0 +1,136 @@
+{% extends "helmet_detection/base.html" %}
+{% load static %}
+
+{% block title %}Dashboard Operations — Safeguard AI{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'helmet_detection/css/dashboard.css' %}">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<main style="margin-top: 10px;">
+  <!-- Section Title -->
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <h2 style="margin: 0; display: flex; align-items: center; gap: 12px;">
+        <i class="fa-solid fa-chart-line" style="color: var(--primary);"></i>
+        Operations Terminal
+      </h2>
+      <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">Real-time AI metrics and safety compliance throughput logs</p>
+    </div>
+    
+    <button id="refreshBtn" class="btn ghost" style="padding: 10px 20px; font-size: 14px; font-weight: bold; border-radius: var(--radius-sm); border-color: rgba(0, 229, 255, 0.25); color: var(--primary);">
+      <i class="fa-solid fa-arrows-rotate" style="margin-right: 6px;"></i> Refresh Feed
+    </button>
+  </div>
+
+  <!-- Stats Grid -->
+  <div class="grid cols-4" style="margin-top: 12px; margin-bottom: 30px;">
+    <!-- Stat 1 -->
+    <div class="card stat-card" style="border-left: 4px solid var(--primary);">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+          <div class="stat-title">Frames Monitored</div>
+          <div id="imagesProcessed" class="stat-value">—</div>
+        </div>
+        <div class="stat-icon-wrapper" style="color: var(--primary); background: rgba(0, 229, 255, 0.05);"><i class="fa-solid fa-expand"></i></div>
+      </div>
+    </div>
+    
+    <!-- Stat 2 -->
+    <div class="card stat-card" style="border-left: 4px solid var(--danger);">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+          <div class="stat-title">Safety Violations</div>
+          <div id="alerts" class="stat-value">—</div>
+        </div>
+        <div class="stat-icon-wrapper" style="color: var(--danger); background: rgba(239, 68, 68, 0.05);"><i class="fa-solid fa-triangle-exclamation"></i></div>
+      </div>
+    </div>
+    
+    <!-- Stat 3 -->
+    <div class="card stat-card" style="border-left: 4px solid var(--warning);">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+          <div class="stat-title">Avg Inference</div>
+          <div id="avgInference" class="stat-value">— ms</div>
+        </div>
+        <div class="stat-icon-wrapper" style="color: var(--warning); background: rgba(245, 158, 11, 0.05);"><i class="fa-solid fa-gauge-high"></i></div>
+      </div>
+    </div>
+    
+    <!-- Stat 4 -->
+    <div class="card stat-card" style="border-left: 4px solid var(--success);">
+      <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+        <div>
+          <div class="stat-title">Compliance Ratio</div>
+          <div id="accuracy" class="stat-value">— %</div>
+        </div>
+        <div class="stat-icon-wrapper" style="color: var(--success); background: rgba(16, 185, 129, 0.05);"><i class="fa-solid fa-circle-check"></i></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts & Visuals Grid -->
+  <div class="grid cols-2" style="margin-top: 16px; margin-bottom: 30px;">
+    <!-- Line chart -->
+    <div class="card visual-card">
+      <div class="visual-header">
+        <h4><i class="fa-solid fa-wave-square" style="color: var(--primary); margin-right: 6px;"></i> Weekly Processed Volatility</h4>
+      </div>
+      <div class="canvas-wrap" style="height: 280px; margin-top: 15px;">
+        <canvas id="throughputChart"></canvas>
+      </div>
+    </div>
+    
+    <!-- Doughnut Chart -->
+    <div class="card visual-card">
+      <div class="visual-header">
+        <h4><i class="fa-solid fa-chart-pie" style="color: var(--primary); margin-right: 6px;"></i> Safety Compliance Share</h4>
+      </div>
+      <div class="canvas-wrap" style="height: 280px; margin-top: 15px;">
+        <canvas id="alertsChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Feed Activity Log -->
+  <div class="card visual-card" style="margin-bottom: 40px;">
+    <div class="visual-header" style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 16px; margin-bottom: 16px;">
+      <h4 style="margin: 0; font-size: 18px; display: flex; align-items: center; gap: 8px;">
+        <i class="fa-solid fa-list-check" style="color: var(--primary);"></i>
+        Live Compliance Logs & Activity Feed
+      </h4>
+      <span class="badge safe" style="font-size: 11px;" id="activityLogStatus">Feed Synced</span>
+    </div>
+    
+    <div style="overflow-x: auto; width: 100%;">
+      <table class="logs-table">
+        <thead>
+          <tr>
+            <th style="width: 80px;">Preview</th>
+            <th>Detection Time</th>
+            <th style="text-align: center;">Total Workers</th>
+            <th style="text-align: center;">With Helmet</th>
+            <th style="text-align: center;">No Helmet</th>
+            <th>Safety Status</th>
+          </tr>
+        </thead>
+        <tbody id="logsTableBody">
+          <tr>
+            <td colspan="6" class="table-empty">
+              <i class="fa-solid fa-circle-notch fa-spin" style="font-size: 24px; color: var(--primary); margin-bottom: 8px;"></i>
+              <p>Fetching database logs...</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'helmet_detection/js/dashboard.js' %}"></script>
+{% endblock %}

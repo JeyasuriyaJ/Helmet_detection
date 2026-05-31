@@ -1,0 +1,111 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="csrf-token" content="{{ csrf_token }}">
+  <title>{% block title %}Safeguard AI — Safety Monitoring Console{% endblock %}</title>
+
+  <!-- Google Font & Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- GLOBAL UNIFIED DARK STYLES -->
+  <link rel="stylesheet" href="{% static 'helmet_detection/css/styles.css' %}">
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+  <!-- Header Glass Navbar -->
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a href="{% url 'core:index' %}" class="brand">
+        <i class="fa-solid fa-shield-halved" style="color: var(--primary); filter: drop-shadow(0 0 8px var(--primary-glow));"></i>
+        <span>SAFEGUARD <span style="font-weight: 300; color: var(--text-secondary);">AI</span></span>
+      </a>
+
+      <nav class="site-nav">
+        {% if user.is_authenticated %}
+          <a href="{% url 'core:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+            <i class="fa-solid fa-house"></i> Home
+          </a>
+          <a href="{% url 'core:dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+            <i class="fa-solid fa-chart-line"></i> Dashboard
+          </a>
+          <a href="{% url 'core:upload' %}" class="nav-link {% if request.resolver_match.url_name == 'upload' %}active{% endif %}">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Upload Media
+          </a>
+          <a href="{% url 'core:webcam' %}" class="nav-link {% if request.resolver_match.url_name == 'webcam' %}active{% endif %}">
+            <i class="fa-solid fa-video"></i> Live Monitor
+          </a>
+        {% endif %}
+      </nav>
+
+      <div class="header-right">
+        {% if user.is_authenticated %}
+          <div style="display: flex; align-items: center; gap: 16px;">
+            <div class="user-badge">
+              <i class="fa-solid fa-user-shield" style="margin-right: 4px; color: var(--primary);"></i>
+              {{ user.username|capfirst }}
+            </div>
+            <a href="{% url 'core:logout' %}" class="btn ghost" style="padding: 6px 14px; font-size: 13px; border-radius: var(--radius-sm);">
+              <i class="fa-solid fa-right-from-bracket"></i> Logout
+            </a>
+          </div>
+        {% else %}
+          <a href="{% url 'core:login' %}" class="btn primary" style="padding: 8px 18px; font-size: 14px; border-radius: var(--radius-sm);">
+            <i class="fa-solid fa-right-to-bracket"></i> Operator Sign In
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Dynamic Content -->
+  <main class="container page-content">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Global Footer -->
+  <footer style="margin-top: 60px; padding: 30px 0; border-top: 1px solid var(--border-color); text-align: center; color: var(--text-muted); font-size: 13px;">
+    <div style="display: flex; justify-content: center; align-items: center; gap: 8px; margin-bottom: 8px;">
+      <i class="fa-solid fa-shield-halved" style="color: var(--primary-glow);"></i>
+      <span style="font-weight: 600; color: var(--text-secondary);">SAFEGUARD AI Compliance Panel</span>
+    </div>
+    &copy; {{ year|default:"2026" }} Safeguard AI Security. All rights reserved. Managed Compliant Workplaces.
+  </footer>
+
+  <!-- Global Image Zoom Lightbox Modal -->
+  <div id="globalLightbox" class="preview-modal" onclick="closeLightbox()">
+    <div class="preview-modal-content" onclick="event.stopPropagation()">
+      <div class="preview-modal-close" onclick="closeLightbox()">
+        <i class="fa-solid fa-xmark"></i>
+      </div>
+      <img id="lightboxImage" src="" alt="Violation Snapshot Preview" style="max-width: 100%; max-height: 80vh; border-radius: var(--radius-md); box-shadow: 0 8px 32px rgba(0,0,0,0.5);" />
+    </div>
+  </div>
+
+  <!-- Shared helper javascript operations -->
+  <script src="{% static 'helmet_detection/js/shared.js' %}"></script>
+  
+  <script>
+    // Global Lightbox Utility
+    function openLightbox(imgSrc) {
+      const modal = document.getElementById('globalLightbox');
+      const img = document.getElementById('lightboxImage');
+      if (modal && img) {
+        img.src = imgSrc;
+        modal.classList.add('active');
+      }
+    }
+    function closeLightbox() {
+      const modal = document.getElementById('globalLightbox');
+      if (modal) {
+        modal.classList.remove('active');
+      }
+    }
+  </script>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

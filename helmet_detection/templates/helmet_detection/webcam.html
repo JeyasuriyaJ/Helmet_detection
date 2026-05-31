@@ -1,0 +1,114 @@
+{% extends "helmet_detection/base.html" %}
+{% load static %}
+
+{% block title %}Surveillance Console — Safeguard AI{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'helmet_detection/css/webcam.css' %}">
+{% endblock %}
+
+{% block content %}
+<main style="margin-top: 10px;">
+  <!-- Section Title -->
+  <div style="margin-bottom: 24px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+    <div>
+      <h2 style="margin: 0; display: flex; align-items: center; gap: 12px;">
+        <i class="fa-solid fa-video" style="color: var(--primary);"></i>
+        CCTV Surveillance Console
+      </h2>
+      <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">Monitor site safety compliance in real-time and capture violations</p>
+    </div>
+    
+    <!-- Giant Live Status Banner -->
+    <div id="surveillanceStatusBanner" class="cctv-status-banner offline">
+      <i class="fa-solid fa-power-off"></i>
+      <span>CONSOLE OFFLINE</span>
+    </div>
+  </div>
+
+  <!-- Operational Grid -->
+  <div class="cctv-grid" style="margin-top: 12px;">
+    
+    <!-- Viewfinder column (left) -->
+    <div class="cctv-viewfinder-column">
+      <!-- HUD Card -->
+      <div class="card viewfinder-card">
+        
+        <!-- Blinking HUD elements -->
+        <div class="viewfinder-hud-top" id="hudTopPanel" style="display: none;">
+          <div class="hud-stream-source">
+            <i class="fa-solid fa-network-wired"></i> FEED: OPERATOR_WEBCAM_01
+          </div>
+          <div class="hud-rec-indicator">
+            <span class="rec-dot"></span> LIVE REC
+          </div>
+        </div>
+
+        <!-- Bounding brackets -->
+        <div class="hud-bracket top-left"></div>
+        <div class="hud-bracket top-right"></div>
+        <div class="hud-bracket bottom-left"></div>
+        <div class="hud-bracket bottom-right"></div>
+
+        <!-- Crosshair grid overlays -->
+        <div class="hud-crosshair-h"></div>
+        <div class="hud-crosshair-v"></div>
+
+        <!-- Main Video Viewfinder wrap -->
+        <div class="video-container-wrap">
+          <video id="video" autoplay muted playsinline></video>
+          <canvas id="videoOverlay" class="overlay-canvas"></canvas>
+          <div class="viewfinder-placeholder" id="viewfinderPlaceholder">
+            <i class="fa-solid fa-video-slash" style="font-size: 48px; color: var(--text-muted); margin-bottom: 16px;"></i>
+            <h4>Surveillance Camera Offline</h4>
+            <p>Initiate connection using control board below to run active AI tracking</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Control Board Card -->
+      <div class="card controls-card" style="margin-top: 20px;">
+        <h4 style="font-size: 12px; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:12px; letter-spacing:0.5px;">Surveillance Control Board</h4>
+        <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+          <button id="startBtn" class="btn primary" style="background: linear-gradient(135deg, #10b981, #047857); box-shadow: 0 4px 15px rgba(16, 185, 129, 0.2); border: none;">
+            <i class="fa-solid fa-power-off"></i> Connect Stream
+          </button>
+          <button id="stopBtn" class="btn danger" style="opacity: 0.5; cursor: not-allowed;" disabled>
+            <i class="fa-solid fa-circle-stop"></i> Disconnect Feed
+          </button>
+          <button id="snapBtn" class="btn ghost" style="opacity: 0.5; cursor: not-allowed;" disabled>
+            <i class="fa-solid fa-camera"></i> Capture Telemetry
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Telemetry Log Reel column (right) -->
+    <div class="cctv-sidebar-column">
+      <div class="card telemetry-card">
+        <div class="telemetry-header">
+          <h4 style="margin: 0; font-size: 15px; display: flex; align-items: center; gap: 8px;">
+            <i class="fa-solid fa-clipboard-list" style="color: var(--primary);"></i>
+            Captured Telemetry Reel
+          </h4>
+          <span class="badge primary" style="font-size: 10px;" id="snapshotCount">0 Snapshots</span>
+        </div>
+        
+        <!-- Snapshot visual cards deck container -->
+        <div class="telemetry-deck" id="telemetryDeck">
+          <div class="deck-empty-state" id="deckEmptyState">
+            <i class="fa-solid fa-box-open" style="font-size: 24px; color: var(--text-muted); margin-bottom: 8px;"></i>
+            <p>Telemetry log is empty</p>
+            <p style="font-size: 11px; margin-top: 4px;">Click "Capture Telemetry" while camera is streaming to process frames and log detections</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'helmet_detection/js/webcam.js' %}"></script>
+{% endblock %}

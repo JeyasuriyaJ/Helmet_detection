@@ -1,0 +1,194 @@
+{% extends "helmet_detection/base.html" %}
+{% block title %}Operator Terminal — Safeguard AI{% endblock %}
+
+{% block content %}
+<style>
+.terminal-intro {
+  text-align: center;
+  margin-bottom: 50px;
+  animation: enter-intro 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes enter-intro {
+  0% { opacity: 0; transform: translateY(20px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.terminal-intro h1 {
+  font-size: 38px;
+  margin-bottom: 8px;
+  background: linear-gradient(90deg, #ffffff, #94a3b8);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.terminal-intro p {
+  color: var(--text-muted);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+/* Console Selection Grid */
+.console-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  gap: 32px;
+  margin-top: 20px;
+}
+
+.console-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-lg);
+  padding: 48px 40px;
+  text-decoration: none;
+  color: inherit;
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  position: relative;
+  overflow: hidden;
+}
+
+.console-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 4px; height: 100%;
+  transition: all 0.3s ease;
+}
+
+.upload-console::before {
+  background: var(--primary);
+  box-shadow: 0 0 15px var(--primary-glow);
+}
+.webcam-console::before {
+  background: var(--success);
+  box-shadow: 0 0 15px var(--success-glow);
+}
+
+.console-card:hover {
+  transform: translateY(-8px);
+  background: var(--panel-hover);
+  box-shadow: var(--shadow);
+}
+.upload-console:hover {
+  border-color: rgba(0, 229, 255, 0.2);
+}
+.webcam-console:hover {
+  border-color: rgba(16, 185, 129, 0.2);
+}
+
+.console-icon-box {
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-lg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  margin-bottom: 28px;
+  border: 1px solid var(--border-color);
+  background: rgba(255, 255, 255, 0.02);
+  transition: all 0.3s ease;
+}
+
+.upload-console:hover .console-icon-box {
+  background: rgba(0, 229, 255, 0.1);
+  border-color: var(--primary);
+  color: var(--primary);
+  box-shadow: 0 0 20px var(--primary-glow);
+}
+.webcam-console:hover .console-icon-box {
+  background: rgba(16, 185, 129, 0.1);
+  border-color: var(--success);
+  color: var(--success);
+  box-shadow: 0 0 20px var(--success-glow);
+}
+
+.console-card h3 {
+  font-size: 24px;
+  color: var(--text-primary);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.console-card p {
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1.6;
+  margin-bottom: 28px;
+  flex-grow: 1;
+}
+
+.console-action-label {
+  font-family: var(--font-title);
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.3s ease;
+}
+
+.upload-console .console-action-label { color: var(--primary); }
+.webcam-console .console-action-label { color: var(--success); }
+
+.console-card:hover .console-action-label {
+  gap: 14px;
+}
+
+@media (max-width: 900px) {
+  .console-grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+
+<div class="terminal-intro">
+  <h1 id="welcomeMsg">Welcome to Safety Monitoring</h1>
+  <p>Select your operational safety analysis console below</p>
+</div>
+
+<div class="console-grid">
+  <!-- Upload Media Console Card -->
+  <a href="{% url 'core:upload' %}" class="console-card upload-console">
+    <div class="console-icon-box" style="color: var(--primary);">
+      <i class="fa-solid fa-folder-open"></i>
+    </div>
+    <h3>Media Analysis Terminal</h3>
+    <p>
+      Upload static images or pre-recorded corporate video feeds (MP4). Safeguard AI processes files batch-by-batch, drawing annotated compliance frames and mapping coordinates instantly. Export results for offsite records.
+    </p>
+    <div class="console-action-label">
+      <span>Access Media Console</span>
+      <i class="fa-solid fa-circle-arrow-right"></i>
+    </div>
+  </a>
+
+  <!-- Live Surveillance Console Card -->
+  <a href="{% url 'core:webcam' %}" class="console-card webcam-console">
+    <div class="console-icon-box" style="color: var(--success);">
+      <i class="fa-solid fa-circle-dot" style="animation: pulse-dot 2s infinite;"></i>
+    </div>
+    <h3>Live Surveillance Console</h3>
+    <p>
+      Establish direct connections with hardware webcam devices. Stream visual compliance directly through real-time feeds, flag workers without safety wear on the spot, and build visual incident response log reports.
+    </p>
+    <div class="console-action-label">
+      <span>Open Live Stream</span>
+      <i class="fa-solid fa-circle-arrow-right"></i>
+    </div>
+  </a>
+</div>
+
+<script>
+  // Dynamic Operator greeting override
+  const currentUser = "{{ user.username|capfirst }}";
+  if (currentUser) {
+    document.getElementById('welcomeMsg').innerHTML = 
+      `<i class="fa-solid fa-user-shield" style="color: var(--primary); font-size: 28px; vertical-align: middle; margin-right: 12px;"></i>Welcome Operator, ${currentUser}!`;
+  }
+</script>
+{% endblock %}
